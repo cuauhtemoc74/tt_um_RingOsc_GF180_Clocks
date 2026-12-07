@@ -268,26 +268,20 @@ module clock_divider (
     output reg  fo_1Hz
 );
 
-    // Contador 1: divide entre 250
-    reg [7:0] cnt_250;
-
-    // Contador 2: divide entre 10
-    reg [3:0] cnt_10a;
-
-    // Contador 3: divide entre 10
-    reg [3:0] cnt_10b;
-
-    // Contador 4: divide entre 1000
-    reg [9:0] cnt_1000;
+    // Contadores independientes
+    reg [7:0]  cnt_250;
+    reg [11:0] cnt_2500;
+    reg [14:0] cnt_25000;
+    reg [24:0] cnt_25000000;
 
     always @(posedge clock or negedge reset_n) begin
 
         if (!reset_n) begin
 
-            cnt_250  <= 8'd0;
-            cnt_10a  <= 4'd0;
-            cnt_10b  <= 4'd0;
-            cnt_1000 <= 10'd0;
+            cnt_250        <= 8'd0;
+            cnt_2500       <= 12'd0;
+            cnt_25000      <= 15'd0;
+            cnt_25000000   <= 25'd0;
 
             fo_100KHz <= 1'b0;
             fo_10KHz  <= 1'b0;
@@ -297,48 +291,48 @@ module clock_divider (
         end
         else if (enable) begin
 
-            // Primera etapa: 250 ciclos de clock
+            // ------------------------------------
+            // 100 kHz: toggle cada 250 ciclos
+            // ------------------------------------
             if (cnt_250 == 8'd249) begin
-
                 cnt_250  <= 8'd0;
                 fo_100KHz <= ~fo_100KHz;
-
-                // Segunda etapa: 10 eventos
-                if (cnt_10a == 4'd9) begin
-
-                    cnt_10a <= 4'd0;
-                    fo_10KHz <= ~fo_10KHz;
-
-                    // Tercera etapa: 10 eventos
-                    if (cnt_10b == 4'd9) begin
-
-                        cnt_10b <= 4'd0;
-                        fo_1KHz <= ~fo_1KHz;
-
-                        // Cuarta etapa: 1000 eventos
-                        if (cnt_1000 == 10'd999) begin
-
-                            cnt_1000 <= 10'd0;
-                            fo_1Hz <= ~fo_1Hz;
-
-                        end
-                        else begin
-                            cnt_1000 <= cnt_1000 + 1'b1;
-                        end
-
-                    end
-                    else begin
-                        cnt_10b <= cnt_10b + 1'b1;
-                    end
-
-                end
-                else begin
-                    cnt_10a <= cnt_10a + 1'b1;
-                end
-
             end
             else begin
                 cnt_250 <= cnt_250 + 1'b1;
+            end
+
+            // ------------------------------------
+            // 10 kHz: toggle cada 2,500 ciclos
+            // ------------------------------------
+            if (cnt_2500 == 12'd2499) begin
+                cnt_2500 <= 12'd0;
+                fo_10KHz <= ~fo_10KHz;
+            end
+            else begin
+                cnt_2500 <= cnt_2500 + 1'b1;
+            end
+
+            // ------------------------------------
+            // 1 kHz: toggle cada 25,000 ciclos
+            // ------------------------------------
+            if (cnt_25000 == 15'd24999) begin
+                cnt_25000 <= 15'd0;
+                fo_1KHz <= ~fo_1KHz;
+            end
+            else begin
+                cnt_25000 <= cnt_25000 + 1'b1;
+            end
+
+            // ------------------------------------
+            // 1 Hz: toggle cada 25,000,000 ciclos
+            // ------------------------------------
+            if (cnt_25000000 == 25'd24999999) begin
+                cnt_25000000 <= 25'd0;
+                fo_1Hz <= ~fo_1Hz;
+            end
+            else begin
+                cnt_25000000 <= cnt_25000000 + 1'b1;
             end
 
         end
@@ -346,3 +340,6 @@ module clock_divider (
     end
 
 endmodule
+
+
+
