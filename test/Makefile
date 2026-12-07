@@ -14,6 +14,8 @@ ifneq ($(GATES),yes)
 SIM_BUILD				= sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 
+# GF180MCU standard cells functional models for simulation
+VERILOG_SOURCES += $(PWD)/gf180mcu_cells_sim.v
 else
 
 # Gate level simulation:
